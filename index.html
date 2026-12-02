@@ -188,6 +188,7 @@ label.fl{display:block;font-size:13px;font-weight:700;margin:2px 0 6px}
 .svbtn.on svg{fill:currentColor}
 .acts button.sv.on svg,.acts button.lk.on svg{fill:currentColor}
 .mini svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-2px}
+.seg.s4{overflow-x:visible}.seg.s4 button{font-size:12.5px;padding:10px 3px;white-space:normal;flex:1 1 0;min-width:0}
 .seg.s3{overflow-x:visible}.seg.s3 button{font-size:13.5px;padding:10px 6px;white-space:normal;flex:1 1 0;min-width:0}.seg.s3 button:last-child{flex:1.6 1 0}
 .csheet{background:var(--bg);width:100%;max-width:560px;height:82%;border-radius:16px 16px 0 0;display:flex;flex-direction:column;animation:up .3s ease}
 .csh{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--bd);font-weight:800;font-size:16px}
@@ -857,7 +858,7 @@ function follow(k){if(!S.user){openModal();return}S.follows=S.follows||{};S.foll
   S.notifs.unshift({id:S.nid,who:k,kind:"post",u:true});if(si>=0)S.notifs.unshift({id:S.nid-1,who:k,kind:"svc",svc:si,u:true})}
  else S.notifs=S.notifs.filter(function(n){return n.who!==k});
  render()}
-var SVT={mentor0:["mentorship program","برنامج إرشاد جديد"],mentor1:["feedback service","خدمة ملاحظات جديدة"],work0:["workshop","ورشة جديدة"],work1:["challenge","تحدي جديد"],mentor2:["Explore a Field session","جلسة اكتشاف مجال جديدة"],work2:["company challenge","تحدي جديد من شركة"]};
+var SVT={mentor0:["mentorship program","برنامج إرشاد جديد"],mentor1:["feedback service","خدمة ملاحظات جديدة"],work0:["workshop","ورشة جديدة"],work1:["challenge","تحدي جديد"],mentor2:["Explore a Field session","جلسة اكتشاف مجال جديدة"],mentor3:["mock interview","مقابلة تجريبية جديدة"],work2:["company challenge","تحدي جديد من شركة"]};
 function unread(){var sn=seenK();return (S.notifs||[]).filter(function(n){return n.u}).length+bkNotifs().filter(function(n){return sn.indexOf(n.key)<0}).length}
 function bell(){if(!S.user)return "";var c=unread();return '<button class="bell" aria-label="Notifications" onclick="openNotif()"><svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>'+(c?'<span class="badge">'+c+'</span>':'')+'</button>'}
 function openNotif(){var bn=bkNotifs();S.bnNew=bn.filter(function(n){return seenK().indexOf(n.key)<0}).map(function(n){return n.key});try{localStorage.setItem("ur_seen",JSON.stringify(seenK().concat(bn.map(function(n){return n.key})).slice(-300)))}catch(e){}S.newIds=(S.notifs||[]).filter(function(n){return n.u}).map(function(n){return n.id});(S.notifs||[]).forEach(function(n){n.u=false});S.page="notif";S.menu=false;S.view=null;S.adding=null;render();var m=document.querySelector("main");if(m)m.scrollTop=0}
@@ -955,9 +956,10 @@ function addPost(){if(!pubOK())return;if(!gateOK())return;if(!profileOK()){openP
   else{var lp=S.posts[ed.k];if(lp)lp.t=v;render()}return}
  if(!sb)return;
  var pim=S.pimg||"";sb.from("posts").insert({author_id:S.uid,author_name:S.user,hl:myHl(),text:v,spec:(S.profile&&S.profile.spec)||S.spec||"General",community:null,img:pim}).then(function(r){if(r.error){if(r.error.code==="42501"||(r.error.status&&r.error.status===401)){try{sb.auth.signOut()}catch(e){}S.uid=null;S.user=null;S.email=null;S.role=null;S.roleDb=null;S.profile=null;openModal();return}alert(r.error.message);return}S.cmpOpen=false;S.pimg="";saveDraft("");sbPosts()})}
-var SUBS={mentor:[["1-to-1 Mentorship","إرشاد واحد لواحد"],["Feedback","الملاحظات"],["Explore a Field","اكتشف المجال"]],work:[["Workshops","ورش العمل"],["Challenges","التحديات"],["Companies' Workshops & Challenges","ورش وتحديات الشركات"]]};
-var SORD={mentor:[0,1,2],work:[0,1,2]};
-var CREATE={mentor:["mkmentor","mkfeed","mklearn"],work:["mkworkshop","mkchallenge","mkchallenge"]};
+Object.assign(T,{mkmock:["Add your Mock Interview","ضيف مقابلتك التجريبية"],mentor3:["A practice interview with someone who works in the field. You get real questions and a written evaluation after the session.","مقابلة تدريبية مع حد شغال في المجال. بتاخد أسئلة حقيقية وتقييم مكتوب بعد الجلسة."],mockq:["Which role or company are you interviewing for?","بتقدّم على أنهي وظيفة أو شركة؟"]});
+var SUBS={mentor:[["1-to-1 Mentorship","إرشاد واحد لواحد"],["Feedback","الملاحظات"],["Explore a Field","اكتشف المجال"],["Mock Interview","مقابلة تجريبية"]],work:[["Workshops","ورش العمل"],["Challenges","التحديات"],["Companies' Workshops & Challenges","ورش وتحديات الشركات"]]};
+var SORD={mentor:[0,1,2,3],work:[0,1,2]};
+var CREATE={mentor:["mkmentor","mkfeed","mklearn","mkmock"],work:["mkworkshop","mkchallenge","mkchallenge"]};
 var SV=[
 ["mentor",0,0,"Break into brand management","ادخل مجال إدارة البراندات","Six weekly sessions on building a brand career.","ست جلسات أسبوعية تبني بيها مسارك في البراندات.","We will map your strengths to brand roles, review your CV, and practice case interviews. You leave with a clear plan for your first FMCG role.","هنربط نقط قوتك بوظايف البراندات، وهنراجع السي في بتاعك، وهنتدرب على مقابلات الحالات. وتخرج بخطة واضحة لأول وظيفة ليك في السلع الاستهلاكية.",4.9,32],
 ["work",0,1,"Trade marketing in a day","تسويق المبيعات في يوم واحد","A hands-on workshop on shelf, price and promotion.","ورشة عملية عن الرف والسعر والعروض.","We cover channel strategy, in-store execution and promo planning using real retail examples. Bring a laptop; you will build a simple trade plan during the session.","هنغطي استراتيجية القنوات والتنفيذ جوه المحلات وتخطيط العروض بأمثلة حقيقية. هات لابتوب معاك، وهتبني خطة تجارية بسيطة أثناء الورشة.",4.8,57],
@@ -1044,7 +1046,7 @@ function listing(kind){
  var h='<div class="row"><h2 style="margin:0">'+t(kind)+'</h2><button class="iconb" aria-label="Search" onclick="toggleLS(\''+kind+'\')">'+(open?XIC:SIC)+'</button></div><p class="sub" style="margin-top:6px">'+t("explore")+'</p>';
  if(open)h+='<input id="lq" placeholder="'+t("lsph")+'" value="'+esc((S.lq&&S.lq[kind])||"")+'" oninput="onL(\''+kind+'\',this.value)"><div id="lsug">'+lsug(kind)+'</div>';
  h+=chips(f,'pickF'+kind,SPECS,'scroll r2');
- h+='<div class="seg s3">'+SORD[kind].map(function(i){return '<button class="'+(sub===i?'on':'')+'" onclick="pickS(\''+kind+'\','+i+')">'+opts[i][ai()]+'</button>'}).join("")+'</div>';
+ h+='<div class="seg '+(SORD[kind].length>3?'s4':'s3')+'">'+SORD[kind].map(function(i){return '<button class="'+(sub===i?'on':'')+'" onclick="pickS(\''+kind+'\','+i+')">'+opts[i][ai()]+'</button>'}).join("")+'</div>';
  if(S.user&&isExp())h+='<button class="btn fill" style="margin-top:16px" onclick="startAdd(\''+kind+'\','+sub+')"><svg class="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>'+t(CREATE[kind][sub])+'</button>';
  return h+'<div id="lres">'+lres(kind)+'</div>';
 }
@@ -1076,7 +1078,7 @@ function detail(i){
   else h+='<div class="card"><div class="line">'+t("linkwait")+'</div></div>';
  }else if(S.bk===i){
   h+='<div class="card"><div class="line" style="font-weight:800;margin-bottom:12px">'+t("total")+': '+pfmt(i,true)+'</div>'+
-   ((key==="mentor0"||key==="mentor2")?'<label class="fl">'+t(key==="mentor2"?"learnq":"topicq")+'</label><textarea id="bt" rows="3"></textarea>':'')+
+   ((key==="mentor0"||key==="mentor2"||key==="mentor3")?'<label class="fl">'+t(key==="mentor2"?"learnq":key==="mentor3"?"mockq":"topicq")+'</label><textarea id="bt" rows="3"></textarea>':'')+
    (key==="mentor1"?'<label class="fl">'+t("fblink")+' *</label><input id="bl" dir="ltr" placeholder="https://"><label class="fl">'+t("fbnote")+'</label><textarea id="bn" rows="2"></textarea>':'')+
    (key==="mentor1"?'<div class="note" style="margin-bottom:12px">'+t("fb48u")+'</div>':'')+qaHtml(v)+
    (pi.free?'':'<div class="note" style="margin-bottom:12px">'+t("paylater")+'</div>')+
@@ -1256,7 +1258,7 @@ function delSvc(i){if(!confirm(t("delcnf")))return;var v=SV[i];if(!v.db){v.delet
 function managePage(){var tab=S.mg||0,pr=pendingReqs();
  var h=backBtn()+'<h2>'+t("manage")+'</h2><p class="sub"></p><div class="seg" style="margin:0 0 16px"><button class="'+(tab===0?'on':'')+'" onclick="S.mg=0;render()">'+t("reqs")+(pr?' ('+pr+')':'')+'</button><button class="'+(tab===1?'on':'')+'" onclick="S.mg=1;render()">'+t("mysvc")+'</button></div>';
  if(tab===0)return reqsHtml(h);
- h+='<div class="card"><div class="stitle" style="margin-top:0">'+t("addnew")+'</div><div class="chips"><button class="chip" onclick="startAdd(\'mentor\',0)">+ '+SUBS.mentor[0][ai()]+'</button><button class="chip" onclick="startAdd(\'mentor\',1)">+ '+SUBS.mentor[1][ai()]+'</button><button class="chip" onclick="startAdd(\'mentor\',2)">+ '+SUBS.mentor[2][ai()]+'</button><button class="chip" onclick="startAdd(\'work\',0)">+ '+SUBS.work[0][ai()]+'</button><button class="chip" onclick="startAdd(\'work\',1)">+ '+SUBS.work[1][ai()]+'</button></div></div>';
+ h+='<div class="card"><div class="stitle" style="margin-top:0">'+t("addnew")+'</div><div class="chips"><button class="chip" onclick="startAdd(\'mentor\',0)">+ '+SUBS.mentor[0][ai()]+'</button><button class="chip" onclick="startAdd(\'mentor\',1)">+ '+SUBS.mentor[1][ai()]+'</button><button class="chip" onclick="startAdd(\'mentor\',2)">+ '+SUBS.mentor[2][ai()]+'</button><button class="chip" onclick="startAdd(\'mentor\',3)">+ '+SUBS.mentor[3][ai()]+'</button><button class="chip" onclick="startAdd(\'work\',0)">+ '+SUBS.work[0][ai()]+'</button><button class="chip" onclick="startAdd(\'work\',1)">+ '+SUBS.work[1][ai()]+'</button></div></div>';
  var n=0;SV.forEach(function(v,i){if(!mine(v))return;n++;var isCh=v[0]==="work"&&v[1]>0;
   h+='<div class="card"><span class="tag" style="margin:0">'+SUBS[v[0]][v[1]][ai()]+'</span><div class="stitle">'+esc(v[3])+'</div><div class="line" style="font-weight:700">'+pfmt(i)+'</div>';
   if(hasSl(v)){h+='<div class="slots" style="margin-top:12px;margin-bottom:8px">'+(v[12]||[]).map(function(x,k){return '<span class="slot" style="cursor:default">'+fmtSlot(x)+' <button class="mini dng" style="padding:0 7px;margin-inline-start:6px" onclick="rmSlot('+i+','+k+')">&times;</button></span>'}).join("")+'</div><div class="row"><input id="ns'+i+'" type="datetime-local" dir="ltr" style="margin:0"><button class="mini" onclick="addSlotTo('+i+')">'+t("addtime")+'</button></div>'}
